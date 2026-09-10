@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MemoryTest/MemoryTest.vcxproj" Id="56254f58-080b-44ad-b30d-a8be06af8f13" />
+</Solution>
