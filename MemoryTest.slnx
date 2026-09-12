@@ -3,5 +3,20 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Day01_StackAndHeap/Day01_StackAndHeap.vcxproj" Id="da338bfe-38ea-4a39-b7ac-fd08a56f2d38" />
+  <Project Path="Day02_Alignment/Day02_Alignment.vcxproj" Id="2afc5d75-5fd9-4cbe-8d94-3eada7be67e5" />
+  <Project Path="Day03_Disassembly/Day03_Disassembly.vcxproj" Id="ddfaab79-9345-4b7a-a707-f56d9033920c" />
+  <Project Path="Day04_StackPointer/Day04_StackPointer.vcxproj" Id="96c4f4cc-b9b2-42a6-a84d-1bee2765e402" />
+  <Project Path="Day05_UniquePtr/Day05_UniquePtr.vcxproj" Id="b41c4488-0941-4702-a4fe-293f5b277d10" />
+  <Project Path="Day06_MakeUnique/Day06_MakeUnique.vcxproj" Id="4d9eddd4-2196-4b9e-8ab0-d70133ca3fc7" />
+  <Project Path="Day07_SharedPtr/Day07_SharedPtr.vcxproj" Id="83474788-392e-44fc-acac-01edd825850e" />
+  <Project Path="Day08_WeakPtr/Day08_WeakPtr.vcxproj" Id="9b090b2c-d310-4f36-b6c9-e1600e235403" />
+  <Project Path="Day09_StandardAllocator/Day09_StandardAllocator.vcxproj" Id="53a78769-4a4e-49e6-8ac3-664013eae3e2" />
+  <Project Path="Day10_PlacementNew/Day10_PlacementNew.vcxproj" Id="e35e4dd1-c42f-4d20-a981-72050c3eb399" />
+  <Project Path="Day11_PoolAllocatorBase/Day11_PoolAllocatorBase.vcxproj" Id="fa9a6c49-d871-448b-b79a-61a780bbba64" />
+  <Project Path="Day12_PoolAllocatorBench/Day12_PoolAllocatorBench.vcxproj" Id="1ab13211-6a2a-4a93-864d-ad841b42a387" />
+  <Project Path="Day13_MoveSemantics/Day13_MoveSemantics.vcxproj" Id="c81673f4-3e85-4aab-9762-4abfcdd0f4c1" />
+  <Project Path="Day14_VirtualTable/Day14_VirtualTable.vcxproj" Id="a9470e0e-b4fb-404e-93f2-43b8bd330e0b" />
+  <Project Path="Day15_CacheLine/Day15_CacheLine.vcxproj" Id="f5a1f186-693a-41ff-8eb0-408d0acb04e8" />
   <Project Path="MemoryTest/MemoryTest.vcxproj" Id="56254f58-080b-44ad-b30d-a8be06af8f13" />
 </Solution>
