@@ -20,4 +20,5 @@
   <Project Path="Day15_CacheLine/Day15_CacheLine.vcxproj" Id="f5a1f186-693a-41ff-8eb0-408d0acb04e8" />
   <Project Path="Day17_AoS/Day17_AoS.vcxproj" Id="ebb8df14-7685-45a0-8eb6-76cc17d9883b" />
   <Project Path="Day18_SoA/Day18_SoA.vcxproj" Id="0f30dfdd-9e6f-4f24-9099-4df71a78a843" />
+  <Project Path="Day19_SoABenchmark/Day19_SoABenchmark.vcxproj" Id="2b147bee-f988-42d7-aa24-72c9f98f9393" />
 </Solution>
