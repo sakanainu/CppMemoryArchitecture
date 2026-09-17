@@ -22,4 +22,5 @@
   <Project Path="Day18_SoA/Day18_SoA.vcxproj" Id="0f30dfdd-9e6f-4f24-9099-4df71a78a843" />
   <Project Path="Day19_SoABenchmark/Day19_SoABenchmark.vcxproj" Id="2b147bee-f988-42d7-aa24-72c9f98f9393" />
   <Project Path="Day20_Constexpr/Day20_Constexpr.vcxproj" Id="685b8bde-b835-4e61-a7c9-3f49df642293" />
+  <Project Path="Day21_FileIO/Day21_FileIO.vcxproj" Id="0967ae6d-919e-43c0-a52c-054507355fea" />
 </Solution>
