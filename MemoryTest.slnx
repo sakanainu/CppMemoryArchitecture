@@ -24,4 +24,5 @@
   <Project Path="Day20_Constexpr/Day20_Constexpr.vcxproj" Id="685b8bde-b835-4e61-a7c9-3f49df642293" />
   <Project Path="Day21_FileIO/Day21_FileIO.vcxproj" Id="0967ae6d-919e-43c0-a52c-054507355fea" />
   <Project Path="Day22_HardwareSim/Day22_HardwareSim.vcxproj" Id="6db9e9c5-c1f2-4fa9-9a87-12808550f6c7" />
+  <Project Path="Day23_IntegrationDemo/Day23_IntegrationDemo.vcxproj" Id="ca70f826-61d5-4fb3-a7d2-25ca3dd37105" />
 </Solution>
