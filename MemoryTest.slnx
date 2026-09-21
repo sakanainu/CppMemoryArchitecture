@@ -26,4 +26,5 @@
   <Project Path="Day22_HardwareSim/Day22_HardwareSim.vcxproj" Id="6db9e9c5-c1f2-4fa9-9a87-12808550f6c7" />
   <Project Path="Day23_IntegrationDemo/Day23_IntegrationDemo.vcxproj" Id="ca70f826-61d5-4fb3-a7d2-25ca3dd37105" />
   <Project Path="Day24_MemoryDebug/Day24_MemoryDebug.vcxproj" Id="e2733383-f097-4a3f-93a9-7bb36a7d259d" />
+  <Project Path="Day25_ReleaseBenchmark/Day25_ReleaseBenchmark.vcxproj" Id="de3008bc-4826-4bf6-9bbc-0d6d0262ac72" />
 </Solution>
