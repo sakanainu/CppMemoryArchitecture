@@ -30,4 +30,7 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="performance_evaluation_report.txt" />
+  </ItemGroup>
 </Project>
