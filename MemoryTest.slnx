@@ -3,6 +3,9 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/ソリューション項目/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="Day01_StackAndHeap/Day01_StackAndHeap.vcxproj" Id="da338bfe-38ea-4a39-b7ac-fd08a56f2d38" />
   <Project Path="Day02_Alignment/Day02_Alignment.vcxproj" Id="2afc5d75-5fd9-4cbe-8d94-3eada7be67e5" />
   <Project Path="Day03_Disassembly/Day03_Disassembly.vcxproj" Id="ddfaab79-9345-4b7a-a707-f56d9033920c" />
