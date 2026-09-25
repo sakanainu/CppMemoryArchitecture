@@ -1,23 +1,35 @@
-﻿
-#include <iostream>
+﻿#include <iostream>
 #include <memory>
-#include <windows.h> // 必須
+
+// メモリの確保と解放をトラッキングするための検証用構造体
+struct TrackedResource {
+    int value;
+
+    TrackedResource(int val) : value(val) {
+        std::cout << "  [Allocated] Resource\n";
+    }
+    ~TrackedResource() {
+        std::cout << "  [Deallocated] Resource\n";
+    }
+};
 
 int main()
 {
-    // 実行画面をUTF-8モードに強制する
-    SetConsoleOutputCP(CP_UTF8);
+    std::cout << "[RAII Observation : std::unique_ptr]\n";
 
     {
-        std::cout << "--- ブロックに入りました ---" << std::endl;
+        std::cout << "--- Entering scope ---\n";
 
-        std::unique_ptr<int> smartPtr(new int(200));
+        // 生の new を用いた std::unique_ptr の初期化検証
+        std::unique_ptr<TrackedResource> smartPtr(new TrackedResource(200));
 
-        std::cout << "スマートポインタが確保したアドレス : " << smartPtr.get() << std::endl;
-        std::cout << "中身の値 : " << *smartPtr << std::endl;
-        std::cout << "--- ブロックを抜けます ---" << std::endl;
+        // アドレスと値の出力検証
+        std::cout << "  Smart pointer address : " << smartPtr.get() << "\n";
+        std::cout << "  Stored value          : " << smartPtr->value << "\n";
+
+        std::cout << "--- Exiting scope ---\n";
     }
 
-    std::cout << "メモリは自動で安全に解放されました。" << std::endl;
+    std::cout << "Memory safely deallocated by RAII.\n";
     return 0;
 }

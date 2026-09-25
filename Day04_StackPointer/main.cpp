@@ -1,31 +1,29 @@
 #include <iostream>
-#include <cstdlib> 
 
-
-// 孫関数
-void funcB() {
-    int localB = 30;
-    std::cout << "funcB() の変数アドレス : " << &localB << std::endl;
+// 深さ2のスタックフレーム
+void ObserveStackFrameDepth2() {
+    int localVarDepth2 = 30;
+    std::cout << "Depth 2 (Frame 2) Address : " << &localVarDepth2 << "\n";
 }
 
-// 子関数
-void funcA() {
-    int localA = 20;
-    std::cout << "funcA() の変数アドレス : " << &localA << std::endl;
+// 深さ1のスタックフレーム
+void ObserveStackFrameDepth1() {
+    int localVarDepth1 = 20;
+    std::cout << "Depth 1 (Frame 1) Address : " << &localVarDepth1 << "\n";
 
-    // funcAの中から、さらにfuncBを呼び出す
-    funcB();
+    // ネストした関数呼び出し
+    ObserveStackFrameDepth2();
 }
 
-// 親関数（ここからスタート）
 int main() {
-    // コンソールをUTF-8に設定して文字化けを直すおまじない
-    system("chcp 65001 > nul");
+    // メイン関数のスタックフレーム
     int localMain = 10;
-    std::cout << "main()  の変数アドレス : " << &localMain << std::endl;
 
-    // mainの中から、funcAを呼び出す
-    funcA();
+    std::cout << "[Stack Pointer Tracking]\n";
+    std::cout << "Main (Base Frame) Address : " << &localMain << "\n";
+
+    // 関数呼び出しチェーンの開始
+    ObserveStackFrameDepth1();
 
     return 0;
 }

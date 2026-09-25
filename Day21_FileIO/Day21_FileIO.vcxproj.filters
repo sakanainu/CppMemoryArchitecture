@@ -22,4 +22,7 @@
   <ItemGroup>
     <Text Include="enemies.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="memo.md" />
+  </ItemGroup>
 </Project>

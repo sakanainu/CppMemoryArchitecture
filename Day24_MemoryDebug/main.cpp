@@ -1,60 +1,44 @@
-// ▼ デバッグ用に3行を追加（順番も重要）
+// メモリリーク検出用のマクロとヘッダ（※インクルード順序が重要）
 #define _CRTDBG_MAP_ALLOC
 #include <stdlib.h>
 #include <crtdbg.h>
 
 #include <iostream>
-#include "LinearAllocator_NG.h" // ← NGファイルを使用
+#include "LinearAllocator_NG.h" // 意図的に解放処理を外したテスト用アロケータ
 #include "BenchmarkSoA.h"
 
-/*
- * =========================================================
- * Day 24: メモリリーク監視システムの導入と意図的検知テスト
- *
- * 概要:
- * 本プロジェクトは、Day 23で構築した基盤モジュールに対し、
- * メモリリークを1バイトの漏れもなく監視するCRTデバッグ機能を組み込んだ
- * 安全性実証用のテスト環境（NGテスト）である。
- *
- * 意図的に解放処理を外した「LinearAllocator_NG.h」を使用し、
- * 監視システムが未解放のヒープ領域を確実に検知・報告できるかを証明する。
- * =========================================================
- */
-
 void DemoAllocator() {
-    std::cout << "\n=== 1. カスタムアロケータ デモ ===\n";
+    std::cout << "\n--- 1. Custom Allocator Demonstration (NG Version) ---\n";
 
-    // システム起動時に巨大なメモリを1回だけ確保
     LinearAllocator enginePool(10000);
-    std::cout << "容量 " << enginePool.getCapacity() << " のメモリプールを確保しました。\n";
+    std::cout << "  [System] Allocated memory pool (Capacity: " << enginePool.getCapacity() << ")\n";
 
-    // OSに頼らず、独自にアドレスを切り出してゲーム側へ渡す
     float* playerCoords = enginePool.allocate(3);
     playerCoords[0] = 10.0f;
     playerCoords[1] = 20.5f;
     playerCoords[2] = 30.0f;
 
-    std::cout << "プールから3要素分のアドレスを即座に割り当てました。\n";
-    std::cout << "使用量: " << enginePool.getUsed() << " / " << enginePool.getCapacity() << "\n";
+    std::cout << "  [Memory] Allocated 3 elements instantly.\n";
+    std::cout << "  [Status] Pool usage: " << enginePool.getUsed() << " / " << enginePool.getCapacity() << "\n";
 }
 
 void DemoBenchmark() {
-    std::cout << "\n=== 2. データ指向設計(SoA) ベンチマーク ===\n";
+    std::cout << "\n--- 2. Data-Oriented Design (SoA) Benchmark ---\n";
     BenchmarkSoA::RunBenchmark();
 }
 
 int main() {
-    // ▼ Day23のmain関数の「一番最初」にこの1行を追加
-    // プログラム終了時に自動でメモリリークを検出し、Visual Studioの「出力」ウィンドウに報告する設定
-    //あえてメモリを解放し忘れた状態を作り挙動を確認
+    // プログラム終了時にヒープの未解放領域をスキャンし、Visual Studioの「出力」ウィンドウへダンプする
     _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+
     std::cout << "#############################################\n";
-    std::cout << " 統合アーキテクチャ 検証システム起動\n";
+    std::cout << " [Integrated Architecture Validation System]\n";
+    std::cout << " [Module: CRT Memory Leak Detection]\n";
     std::cout << "#############################################\n";
 
     DemoAllocator();
     DemoBenchmark();
 
-    std::cout << "\n全デモンストレーションを終了します。\n";
+    std::cout << "\n[System] All demonstrations completed. Checking for memory leaks...\n";
     return 0;
 }

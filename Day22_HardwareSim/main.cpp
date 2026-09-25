@@ -3,40 +3,40 @@
 #include <vector>
 
 // =========================================================
-// ① D型フリップフロップ (DFF: 1ビットの記憶素子)
-// トランジスタで構成され、クロックの立ち上がりエッジで入力(D)を保持(Q)する
+// 1. D型フリップフロップ (DFF: 1ビット記憶素子)
+// クロックの立ち上がりエッジで入力(D)を保持(Q)するトランジスタ挙動のモック
 // =========================================================
 class DFlipFlop {
 private:
-    bool state; // シリコン上の電荷（0 or 1）
+    bool state; // シリコン上の電荷状態（0 or 1）
 
 public:
     DFlipFlop() : state(false) {}
 
-    // クロックが立ち上がった瞬間の物理挙動
-    // loadピン（Write Enable）がHigh(true)の時だけ、新しい入力をラッチする
+    // クロックパルス入力時の物理挙動
+    // loadピン（Write Enable）がHigh(true)の時のみ、新しい入力をラッチする
     void clockEdge(bool inputD, bool load) {
         if (load) {
-            state = inputD; // ゲートが開き、状態が更新される
+            state = inputD;
         }
     }
 
-    // 常に現在の状態(Q)を出力し続ける
+    // 現在の状態(Q)を常時出力
     bool out() const {
         return state;
     }
 };
 
 // =========================================================
-// ② 8ビット・レジスタ (DFFを8個並べたもの)
+// 2. 8ビット・レジスタ (DFFの並列化)
 // =========================================================
 class Register8Bit {
 private:
-    DFlipFlop dffs[8]; // 8個のフリップフロップ（1バイト）
+    DFlipFlop dffs[8];
 
 public:
     void clockEdge(std::bitset<8> inputD, bool load) {
-        // 8個のDFFすべてに同じクロックとLoad信号を分配
+        // 8個のDFFすべてにクロックとLoad信号を並列分配
         for (int i = 0; i < 8; ++i) {
             dffs[i].clockEdge(inputD[i], load);
         }
@@ -52,7 +52,7 @@ public:
 };
 
 // =========================================================
-// ③ RAM (レジスタの集合体とアドレスデコーダ)
+// 3. RAM (レジスタ配列とアドレスデコーダ)
 // =========================================================
 class RAM {
 private:
@@ -63,47 +63,43 @@ public:
         memory_array.resize(size);
     }
 
-    // C++の「ポインタ（アドレス）」がハードウェアでどう動くかの再現
-    // address: どのレジスタの線をアクティブにするか（デコーダ）
-    // inputD:  書き込みたいデータ
-    // load:    Write Enableピン
+    // ソフトウェアにおける「メモリアクセス(ポインタ)」の物理層シミュレート
     std::bitset<8> access(size_t address, std::bitset<8> inputD, bool load) {
 
-        // 【ハードウェアの物理的な真実】
-        // C++で「ポインタに値を入れる (*ptr = value;)」という行為は、
-        // 内部的には指定されたアドレス(address)のレジスタにだけ、
-        // load信号(Write Enable)の電圧をHigh(true)にしてクロックを打ち込む行為です。
-
+        // アドレスデコーダの再現
+        // 指定されたアドレスのレジスタに対してのみ load 信号を true にし、クロックエッジを入力する
         for (size_t i = 0; i < memory_array.size(); ++i) {
-            // 指定されたアドレスのレジスタだけ load 信号を true にしてクロックエッジを叩く
             bool target_load = load && (i == address);
             memory_array[i].clockEdge(inputD, target_load);
         }
 
-        // 指定されたアドレスのレジスタの状態を出力する
+        // 指定されたアドレスのレジスタ状態（データバスの電位）を出力
         return memory_array[address].out();
     }
 };
 
 int main() {
-    std::cout << "--- Day 22: C++で学ぶシリコン上の物理挙動 ---\n\n";
+    std::cout << "[Hardware Simulation : DFF to RAM Architecture]\n\n";
 
-    // 4バイト（4つの8ビットレジスタ）の極小メモリを構築
+    // 4バイト（4つの8ビットレジスタ）の極小メモリ空間を構築
     RAM myRam(4);
 
-    // アドレス 2 (3番目のレジスタ) に、2進数「10101010」を書き込む (C++の *ptr = 170 相当)
     size_t targetAddress = 2;
     std::bitset<8> dataToWrite("10101010");
 
-    std::cout << "[クロックエッジ発生] アドレス " << targetAddress << " に " << dataToWrite << " を書き込みます。\n";
+    std::cout << "  [Write Operation]\n";
+    std::cout << "    Target Address : " << targetAddress << "\n";
+    std::cout << "    Data to Write  : " << dataToWrite << "\n";
+    std::cout << "    -> Asserting Write Enable and sending clock edge...\n\n";
 
-    // load = true としてアクセス（書き込み）
+    // load = true として書き込みアクセス（ポインタへの代入 *ptr = value に相当）
     myRam.access(targetAddress, dataToWrite, true);
 
-    // 書き込んだ後、同じアドレスからデータを読み出す (load = false)
+    std::cout << "  [Read Operation]\n";
+    // load = false として読み出しアクセス（ポインタからの値取得に相当）
     std::bitset<8> readData = myRam.access(targetAddress, std::bitset<8>(0), false);
 
-    std::cout << "[読み出し結果]       アドレス " << targetAddress << " の値: " << readData << "\n";
+    std::cout << "    Result Data    : " << readData << "\n";
 
     return 0;
 }

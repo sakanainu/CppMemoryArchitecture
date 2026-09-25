@@ -2,46 +2,37 @@
 #include "LinearAllocator.h"
 #include "BenchmarkSoA.h"
 
-/*
- * =========================================================
- * Day 23: 統合アーキテクチャ・デモンストレーション
- *
- * 概要:
- * 本プロジェクトは、ハードウェアの物理的制約（メモリ帯域、キャッシュ）
- * をC++で制御・最適化するための基盤モジュール群である。
- * =========================================================
- */
-
 void DemoAllocator() {
-    std::cout << "\n=== 1. カスタムアロケータ デモ ===\n";
+    std::cout << "\n--- 1. Custom Allocator Demonstration ---\n";
 
-    // システム起動時に巨大なメモリを1回だけ確保
+    // システム起動時に一括でメモリを確保し、OSの動的割り当てを回避
     LinearAllocator enginePool(10000);
-    std::cout << "容量 " << enginePool.getCapacity() << " のメモリプールを確保しました。\n";
+    std::cout << "  [System] Allocated memory pool (Capacity: " << enginePool.getCapacity() << ")\n";
 
-    // OSに頼らず、独自にアドレスを切り出してゲーム側へ渡す
+    // プールから直接アドレスを切り出す（OS側の検索コストなしのO(1)割り当て）
     float* playerCoords = enginePool.allocate(3);
     playerCoords[0] = 10.0f;
     playerCoords[1] = 20.5f;
     playerCoords[2] = 30.0f;
 
-    std::cout << "プールから3要素分のアドレスを即座に割り当てました。\n";
-    std::cout << "使用量: " << enginePool.getUsed() << " / " << enginePool.getCapacity() << "\n";
+    std::cout << "  [Memory] Allocated 3 elements instantly without OS overhead.\n";
+    std::cout << "  [Status] Pool usage: " << enginePool.getUsed() << " / " << enginePool.getCapacity() << "\n";
 }
 
 void DemoBenchmark() {
-    std::cout << "\n=== 2. データ指向設計(SoA) ベンチマーク ===\n";
+    std::cout << "\n--- 2. Data-Oriented Design (SoA) Benchmark ---\n";
+    // これまでに検証したSoA vs AoSの精密ベンチマークモジュールを呼び出す
     BenchmarkSoA::RunBenchmark();
 }
 
 int main() {
     std::cout << "#############################################\n";
-    std::cout << " 統合アーキテクチャ 検証システム起動\n";
+    std::cout << " [Integrated Architecture Validation System]\n";
     std::cout << "#############################################\n";
 
     DemoAllocator();
     DemoBenchmark();
 
-    std::cout << "\n全デモンストレーションを終了します。\n";
+    std::cout << "\n[System] All demonstrations completed successfully.\n";
     return 0;
 }

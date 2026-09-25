@@ -1,24 +1,27 @@
 #include <iostream>
 
-// パターンA：変数を適当な順番で並べた構造体
-struct BadStruct {
-    char a;   // 1バイト
-    double b; // 8バイト
-    int c;    // 4バイト
-};
+// パディングが多く発生するデータレイアウト
+struct UnalignedData {
+    char flag;     // 1 byte
+    // (7 bytes padding)
+    double value;  // 8 bytes
+    int id;        // 4 bytes
+    // (4 bytes padding)
+}; // 計: 24 bytes
 
-// パターンB：変数をサイズの大きい順に綺麗に並べた構造体
-struct GoodStruct {
-    double b; // 8バイト
-    int c;    // 4バイト
-    char a;   // 1バイト
-};
+// メモリアライメントを考慮したデータレイアウト
+struct AlignedData {
+    double value;  // 8 bytes
+    int id;        // 4 bytes
+    char flag;     // 1 byte
+    // (3 bytes padding)
+}; // 計: 16 bytes
 
 int main()
 {
-    // 中身の変数の種類は全く同じなのに、全体のサイズはどうなるか？
-    std::cout << "BadStruct Size  : " << sizeof(BadStruct) << " bytes\n";
-    std::cout << "GoodStruct Size : " << sizeof(GoodStruct) << " bytes\n";
+    std::cout << "[Memory Alignment Observation]\n";
+    std::cout << "UnalignedData Size : " << sizeof(UnalignedData) << " bytes\n";
+    std::cout << "AlignedData Size   : " << sizeof(AlignedData) << " bytes\n";
 
     return 0;
 }

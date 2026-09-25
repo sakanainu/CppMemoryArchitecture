@@ -1,25 +1,34 @@
 #include <iostream>
-// virtualを持たない通常のクラス
+
+// 仮想関数を持たない通常のクラス (vptrなし)
 class NormalEnemy {
     int hp;
     int mp;
 public:
     void attack() {
-        std::cout << "Normal Attack\n";
+        std::cout << "  Normal Attack\n";
     }
 };
-// virtualを持つクラス (変数は全く同じ)
+
+// 仮想関数を持つクラス (変数の構成は全く同じ)
 class VirtualEnemy {
     int hp;
     int mp;
 public:
     virtual void attack() {
-        std::cout << "Virtual Attack\n";
+        std::cout << "  Virtual Attack\n";
     }
 };
+
 int main() {
-    std::cout << "--- Day 14: 仮想関数テーブル(vtable)の物理コスト検証 ---\n\n";
-    std::cout << "NormalEnemy のサイズ: " << sizeof(NormalEnemy) << " バイト\n";
-    std::cout << "VirtualEnemy のサイズ: " << sizeof(VirtualEnemy) << " バイト\n";
+    std::cout << "[Virtual Function Table (vtable) Overhead Validation]\n\n";
+
+    // x64アーキテクチャ(64ビット)での物理サイズの差異を検証
+    std::cout << "  Size of NormalEnemy  : " << sizeof(NormalEnemy) << " bytes\n";
+
+    // virtualキーワードが付与されると、コンパイラが自動的に
+    // 仮想関数テーブルへのポインタ(vptr: 8バイト)をインスタンスに埋め込む
+    std::cout << "  Size of VirtualEnemy : " << sizeof(VirtualEnemy) << " bytes\n";
+
     return 0;
 }

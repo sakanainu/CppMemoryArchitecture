@@ -24,6 +24,7 @@
     <ProjectGuid>{de3008bc-4826-4bf6-9bbc-0d6d0262ac72}</ProjectGuid>
     <RootNamespace>Day25ReleaseBenchmark</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>24_ReleaseBenchmark</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">

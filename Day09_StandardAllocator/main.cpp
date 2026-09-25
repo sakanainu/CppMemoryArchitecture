@@ -1,21 +1,26 @@
 #include <iostream>
-#include <chrono> // 時間計測用のライブラリ
+#include <chrono>
 
 int main() {
-	// 計測スタート
-	auto start = std::chrono::high_resolution_clock::now();
+    std::cout << "[Performance Evaluation : Standard Allocator (OS new/delete)]\n";
 
-	// 100万回、ヒープ領域を確保しては捨てる（OSに毎回お願いする）
-	for (int i = 0; i < 1000000; ++i) {
-		int* ptr = new int(i);
-		delete ptr;
-	}
+    // 計測回数: 100万回
+    constexpr int ITERATION_COUNT = 1000000;
+    std::cout << "  Executing " << ITERATION_COUNT << " allocations/deallocations...\n";
 
-	// 計測ストップ
-	auto end = std::chrono::high_resolution_clock::now();
-	auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    // 計測スタート
+    auto start = std::chrono::high_resolution_clock::now();
 
-	std::cout << "標準new/deleteの処理時間: " << duration.count() << " ミリ秒\n";
+    for (int i = 0; i < ITERATION_COUNT; ++i) {
+        int* ptr = new int(i);
+        delete ptr;
+    }
 
-	return 0;
+    // 計測ストップ
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+
+    std::cout << "  Execution time : " << duration.count() << " ms\n";
+
+    return 0;
 }

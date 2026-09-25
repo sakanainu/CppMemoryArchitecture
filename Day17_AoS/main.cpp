@@ -1,71 +1,50 @@
-/*
- * =========================================================
- * Day 17: AoS (Array of Structures) によるメモリ帯域浪費の検証
- * =========================================================
- *
- * [検証環境]
- * CPU       : AMD Ryzen 9 9950X3D
- *
- * [計測結果 (DATA_SIZE = 10,000,000 / 構造体サイズ 64Byte)]
- * AoS 処理時間 : 32006 マイクロ秒
- *
- * [考察]
- * 巨大なL3キャッシュ(128MB)を意図的に溢れさせる約640MBのデータセットを使用。
- * X座標(4Byte)の更新のみを行いたいにも関わらず、AoS配置であるため
- * キャッシュライン(64Byte)の残り60Byteに不要なデータが混入。
- * メインメモリからのフェッチ帯域の約94%を浪費し、ストールを引き起こしている。
- * =========================================================
- */
-
 #include <iostream>
 #include <vector>
 #include <chrono>
 #include <string>
 
-// AoS (Array of Structures) の定義：典型的なオブジェクト指向の書き方
+// AoS (Array of Structures) : 典型的なオブジェクト指向のデータ配置
 struct GameObjectAoS {
-    float x, y, z;      // 今回計算で使いたいデータ (12バイト)
+    float x, y, z;      // 今回の計算で使用するデータ
 
-    // 以下、今回のX座標の計算には全く使わない無駄なデータ群
+    // 以下、今回のX座標の更新には不要だが、メモリ上に混在するデータ群
     int hp;
     int mp;
     char name[32];      // キャッシュラインを圧迫するためのダミー
     bool isActive;
-    float dummyData[4]; // さらにサイズを膨らませる
+    float dummyData[4];
 };
 
 int main() {
-    // 巨大なL3キャッシュを突破してメインメモリへアクセスさせるため、1000万個の配列を作成
+    std::cout << "[Performance Evaluation : AoS Memory Layout]\n\n";
+
+    // 巨大なL3キャッシュを突破してメインメモリへのフェッチを強制するため、1000万個の配列を確保
     const int DATA_SIZE = 10000000;
 
-    std::cout << "メモリ確保中...\n";
+    std::cout << "  Allocating memory...\n";
     std::vector<GameObjectAoS> objects(DATA_SIZE);
 
-    // 初期化（すべて0）
     for (int i = 0; i < DATA_SIZE; ++i) {
         objects[i].x = 0.0f;
     }
 
-    std::cout << "計測開始...\n";
-
-    // --- 計測スタート ---
+    std::cout << "  Executing benchmark...\n";
     auto start = std::chrono::high_resolution_clock::now();
 
     // X座標だけを更新する
-    // ※CPUはX座標だけ欲しいのに、周辺のnameやhpも強制的に64バイトの塊として持ってくる
+    // ※CPUはX座標(4Byte)だけが欲しいが、ハードウェアの仕様上、周辺の不要なデータも64Byteの塊としてキャッシュに引き込まれる
     for (int i = 0; i < DATA_SIZE; ++i) {
         objects[i].x += 1.0f;
     }
 
-    // --- 計測ストップ ---
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
 
-    std::cout << "--- Day 17: AoS (オブジェクト指向配置) 計測 ---\n";
-    std::cout << "処理時間: " << duration << " マイクロ秒\n";
+    std::cout << "--- Test : AoS (Array of Structures) ---\n";
+    std::cout << "  Execution time : " << duration << " us\n\n";
 
-    // 最適化によるループ削除を防ぐためのダミー出力
-    std::cout << "(Dummy Output: " << objects[DATA_SIZE - 1].x << ")\n";
+    // コンパイラ最適化によるループ削除を防ぐダミー出力
+    std::cout << "  (Optimizer bypass - Result: " << objects[DATA_SIZE - 1].x << ")\n";
 
     return 0;
 }

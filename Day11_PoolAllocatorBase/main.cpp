@@ -1,75 +1,93 @@
 #include <iostream>
 #include <new>
-// L1キャッシュの読み込み単位に合わせた64バイトのクラス
+
+// L1キャッシュライン（64バイト）に合わせたサイズ設計
 class Enemy {
 public:
     int hp;
-    int dummyData[15]; // サイズを64バイトにするための詰め物（4バイト×15）
+    int dummyData[15]; // サイズ調整用パディング
+
     Enemy(int initialHp) : hp(initialHp) {
-        std::cout << "  -> [配置new実行] Enemy生成 (アドレス: " << this << ")\n";
+        std::cout << "    [Placement New] Enemy allocated at " << this << " (HP: " << hp << ")\n";
     }
     ~Enemy() {
-        std::cout << "  -> [デストラクタ実行] Enemy破棄 (アドレス: " << this << ")\n";
+        std::cout << "    [Destructor] Enemy deallocated at " << this << "\n";
     }
 };
+
 class FreeListPool {
 private:
     static const int POOL_SIZE = 3;
-    // 【土地】64バイト × 3体分 = 192バイトの連続した更地
+    // 64バイト × 3体 = 192バイトの連続したバッファを確保
     alignas(Enemy) char memoryBlock[sizeof(Enemy) * POOL_SIZE];
-    // システムが唯一持っている「次の空き地」を示すメモ帳（ポインタ）
+
+    // 次の空きブロックを指すポインタ（フリーリストの先頭）
     void* nextFree;
+
 public:
     FreeListPool() {
-        std::cout << "【初期化】フリーリスト（数珠つなぎ）を構築します\n";
+        std::cout << "  [Init] Building intrusive free list...\n";
         char* current = memoryBlock;
         for (int i = 0; i < POOL_SIZE - 1; ++i) {
-            // 使っていない空き地（ただのバイト配列）に、無理やり「次の番地」を書き込む
+            // 空きブロックの先頭をポインタ型として扱い、次のブロックのアドレスを書き込む
             void** addressPtr = reinterpret_cast<void**>(current);
             *addressPtr = current + sizeof(Enemy);
-            std::cout << "  区画 " << i << " に次の番地を書き込みました。\n";
+            std::cout << "    Linked block " << i << " to next.\n";
             current += sizeof(Enemy);
         }
-        // 最後の区画には nullptr (行き止まり) を書く
+        // 最後のブロックには終端（nullptr）を書き込む
         void** lastPtr = reinterpret_cast<void**>(current);
         *lastPtr = nullptr;
-        std::cout << "  最後の区画に行き止まり(nullptr)を書き込みました。\n\n";
-        nextFree = memoryBlock; // 最初の空き地をセット
+        std::cout << "    Linked last block to nullptr.\n\n";
+
+        nextFree = memoryBlock;
     }
+
     Enemy* allocate(int hp) {
         if (nextFree == nullptr) {
-            std::cout << "[エラー] プールが空です！\n";
+            std::cout << "  [Error] Pool exhausted.\n";
             return nullptr;
         }
-        // 1. 今の空き地のアドレスを確保
+
+        // 1. 現在の空きブロックを割り当て用に確保
         void* assignedAddress = nextFree;
-        // 2. 空き地に書かれている「次のポインタ」を読み取って、システムのメモ帳を更新
+
+        // 2. ブロック内に書き込まれていた「次の空きアドレス」を読み取り、フリーリストの先頭を更新
         void** nextAddressInBlock = reinterpret_cast<void**>(assignedAddress);
         nextFree = *nextAddressInBlock;
-        // 3. 確保したアドレスにEnemyのデータを「上書き」して生成
-                // ※この瞬間、空き地に書かれていたポインタは容赦なくEnemyデータで上書き消去されます
+
+        // 3. 確保したアドレスで配置newを実行（書き込まれていたポインタはEnemyデータで上書きされる）
         return new (assignedAddress) Enemy(hp);
     }
+
     void deallocate(Enemy* enemy) {
-        // 1. Enemyの終了処理
+        // 1. オブジェクトの終了処理（メモリ領域はそのまま）
         enemy->~Enemy();
-        // 2. 空き地になったこの番地に、現在システムが把握している「次の空き地」を書き込む
+
+        // 2. 返却されたブロックに、現在のフリーリストの先頭アドレスを書き込む
         void** returnedAddress = reinterpret_cast<void**>(enemy);
         *returnedAddress = nextFree;
-        // 3. システムのメモ帳を、今返却されたこの番地に更新する
+
+        // 3. フリーリストの先頭を、今返却されたブロックに更新
         nextFree = enemy;
     }
 };
+
 int main() {
+    std::cout << "[Free List Pool Allocator Observation]\n\n";
+
     FreeListPool pool;
-    std::cout << "【テスト1】敵を2体生成（割り当て）\n";
+
+    std::cout << "--- Test 1: Allocate 2 objects ---\n";
     Enemy* e1 = pool.allocate(100);
     Enemy* e2 = pool.allocate(200);
-    std::cout << "\n【テスト2】敵1を倒す（解放）\n";
+
+    std::cout << "\n--- Test 2: Deallocate 1st object ---\n";
     pool.deallocate(e1);
-    std::cout << "\n【テスト3】新しい敵を生成（再利用の確認）\n";
-    // ここで生成されるアドレスが、直前に倒した「e1」と完全に同じになるか注目してください
+
+    std::cout << "\n--- Test 3: Allocate new object (Verify reuse) ---\n";
+    // 割り当てられるアドレスが、直前に解放した e1 と完全に一致することを確認
     Enemy* e3 = pool.allocate(300);
+
     return 0;
 }
-

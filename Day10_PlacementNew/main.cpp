@@ -1,38 +1,43 @@
 #include <iostream>
-#include <new> // 配置newを使うために必須
-// テスト用のシンプルなクラス
+#include <new> // 配置new (placement new) に必須
+
 class Enemy {
 public:
     int hp;
-    // コンストラクタ（生成された時に呼ばれる）
+
     Enemy() : hp(100) {
-        std::cout << "[ハードウェア連動] Enemyが生成されました。HP: " << hp << "\n";
+        std::cout << "  [Constructed] Enemy at " << this << ". HP: " << hp << "\n";
     }
-    // デストラクタ（破棄される時に呼ばれる）
+
     ~Enemy() {
-        std::cout << "[ハードウェア連動] Enemyが破棄されました。\n";
+        std::cout << "  [Destructed] Enemy at " << this << ".\n";
     }
 };
+
 int main() {
-    std::cout << "--- 配置newの実験開始 ---\n";
-    // ① 【更地の確保】
-        // OSにヒープを要求するのではなく、爆速の「スタック領域」にEnemy1体分のサイズ(バイト)の配列を用意する。
-        // これがあなた専用の極小メモリプール（番地）です。
+    std::cout << "[Placement New & OS Memory Bypass Observation]\n";
+
+    // 1. 【メモリ領域の事前確保】
+    // OSにヒープを要求するのではなく、スタック領域に直接バッファを確保。
+    // alignasを用いてCPU境界を揃え、OSを介さない極小のメモリプールとする。
     alignas(Enemy) char memoryPool[sizeof(Enemy)];
-    std::cout << "スタック上に " << sizeof(Enemy) << " バイトのメモリプールを確保しました。\n";
-    // ② 【配置newの実行】
-        // 用意した memoryPool の先頭アドレスに、直接Enemyクラスを構築する。
-        // ※「OSさんメモリ探して」という処理が一切発生しません。
+    std::cout << "  Pre-allocated " << sizeof(Enemy) << " bytes buffer on stack.\n";
+
+    // 2. 【配置newの実行】
+    // 事前確保した memoryPool の先頭アドレスへ直接オブジェクトを構築する。
+    // OS側の動的検索（空きメモリ探し）コストを完全にゼロにできる。
+    std::cout << "  Executing placement new...\n";
     Enemy* myEnemy = new (memoryPool) Enemy();
-    // ③ 【使用】
+
+    // 3. 【使用】
     myEnemy->hp -= 20;
-    std::cout << "ダメージを受けた！現在のHP: " << myEnemy->hp << "\n";
-    // ④ 【手動での破棄（超重要）】
-        // 配置newで作ったオブジェクトは、標準の delete myEnemy; を使ってはいけません。
-        // （OSから借りたヒープメモリではないため、OSに返そうとするとクラッシュします）
-        // その代わり、デストラクタだけを「手動で」呼び出して、終了処理を行います。
+    std::cout << "  Enemy state updated. Current HP: " << myEnemy->hp << "\n";
+
+    // 4. 【明示的なデストラクタ呼び出し】
+    // OSの標準ヒープから借りたメモリではないため、'delete' を呼ぶとクラッシュする。
+    // 領域自体はスタックの寿命に任せ、オブジェクトの終了処理のみを手動で発火させる。
+    std::cout << "  Calling destructor explicitly...\n";
     myEnemy->~Enemy();
-    std::cout << "--- 実験終了 ---\n";
+
     return 0;
 }
-

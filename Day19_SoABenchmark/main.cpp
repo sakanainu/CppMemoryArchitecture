@@ -1,33 +1,8 @@
-/*
- * =========================================================
- * Day 19: AoS vs SoA 精密平均ベンチマーク（50回反復計測）
- * =========================================================
- *
- * [検証環境]
- * CPU       : AMD Ryzen 9 9950X3D
- * Compiler  : MSVC (Visual Studio) / 64-bit Build
- *
- * [計測結果 (DATA_SIZE = 10,000,000 / 50回平均)]
- * AoS (オブジェクト指向) : 31.555 ミリ秒
- * SoA (データ指向)       : 23.600 ミリ秒
- * 速度向上率             : 約1.33倍 (1.33708倍)
- *
- * [考察]
- * 50回の反復計測により、OS等のノイズを排除した精密な実行速度差を確定。
- * 強力なL3キャッシュ環境下においても、AoSからSoAへデータレイアウトを
- * 変換するだけで約1.33倍の物理的な高速化が実証された。
- * これは、メインメモリからのフェッチ帯域を100%使い切る
- * データ指向設計（SoA）の優位性を示す絶対的な証拠であるとともに、
- * 今後のSIMD（ベクトル化）最適化に向けた必須の前提構造となる。
- * =========================================================
- */
-
-
 #include <iostream>
 #include <vector>
 #include <chrono>
 
-// --- Day 17: AoS (オブジェクト指向) の定義 ---
+// --- AoS (Array of Structures) : オブジェクト指向レイアウト ---
 struct GameObjectAoS {
     float x, y, z;
     int hp, mp;
@@ -36,7 +11,7 @@ struct GameObjectAoS {
     float dummyData[4];
 };
 
-// --- Day 18: SoA (データ指向) の定義 ---
+// --- SoA (Structure of Arrays) : データ指向レイアウト ---
 struct EnemySystem {
     std::vector<float> x;
     std::vector<float> y;
@@ -46,14 +21,16 @@ struct EnemySystem {
 
 int main() {
     const int DATA_SIZE = 10000000;
-    const int ITERATIONS = 50; // 50回連続で計測して平均をとる
+    const int ITERATIONS = 50; // OSノイズ排除のための反復回数
 
-    std::cout << "=== Day 19: AoS vs SoA 精密平均ベンチマーク ===\n";
-    std::cout << "データ数: " << DATA_SIZE << ", 試行回数: " << ITERATIONS << "回\n\n";
+    std::cout << "[Precision Benchmark : AoS vs SoA Memory Layout]\n";
+    std::cout << "  Data Size  : " << DATA_SIZE << "\n";
+    std::cout << "  Iterations : " << ITERATIONS << "\n\n";
 
-    // メモリ確保
-    std::cout << "メモリ確保中...\n";
+    std::cout << "  Allocating memory...\n";
+
     std::vector<GameObjectAoS> aos_objects(DATA_SIZE);
+
     EnemySystem soa_objects;
     soa_objects.x.resize(DATA_SIZE, 0.0f);
     soa_objects.y.resize(DATA_SIZE, 0.0f);
@@ -64,10 +41,10 @@ int main() {
         aos_objects[i].x = 0.0f;
     }
 
-    std::cout << "計測開始...\n\n";
+    std::cout << "  Executing benchmarks...\n\n";
 
     // ---------------------------------------------------
-    // 1. AoS (オブジェクト指向) の平均タイム計測
+    // 1. AoS の平均タイム計測
     // ---------------------------------------------------
     long long aos_total_micro = 0;
     for (int iter = 0; iter < ITERATIONS; ++iter) {
@@ -84,7 +61,7 @@ int main() {
     double aos_avg_milli = aos_avg_micro / 1000.0;
 
     // ---------------------------------------------------
-    // 2. SoA (データ指向) の平均タイム計測
+    // 2. SoA の平均タイム計測
     // ---------------------------------------------------
     long long soa_total_micro = 0;
     for (int iter = 0; iter < ITERATIONS; ++iter) {
@@ -101,17 +78,19 @@ int main() {
     double soa_avg_milli = soa_avg_micro / 1000.0;
 
     // ---------------------------------------------------
-    // 結果発表
+    // 結果出力
     // ---------------------------------------------------
-    std::cout << "[AoS (オブジェクト指向)] 平均処理時間: " << aos_avg_milli << " ミリ秒\n";
-    std::cout << "[SoA (データ指向)]       平均処理時間: " << soa_avg_milli << " ミリ秒\n";
-    std::cout << "---------------------------------------------------\n";
+    std::cout << "--- Benchmark Results (" << ITERATIONS << " runs avg) ---\n";
+    std::cout << "  AoS (Object-Oriented) : " << aos_avg_milli << " ms\n";
+    std::cout << "  SoA (Data-Oriented)   : " << soa_avg_milli << " ms\n";
+    std::cout << "  -------------------------------------\n";
 
     double speedup = (double)aos_avg_micro / soa_avg_micro;
-    std::cout << "=> SoAに切り替えたことで、処理速度が 約 " << speedup << " 倍に向上！\n";
+    std::cout << "  => SoA Speedup Factor : x" << speedup << "\n\n";
 
-    // ダミー出力
-    std::cout << "\n(Dummy Output: " << aos_objects[DATA_SIZE - 1].x << ", " << soa_objects.x[DATA_SIZE - 1] << ")\n";
+    // コンパイラ最適化バイパス
+    std::cout << "  (Optimizer bypass - AoS: " << aos_objects[DATA_SIZE - 1].x
+        << ", SoA: " << soa_objects.x[DATA_SIZE - 1] << ")\n";
 
     return 0;
 }

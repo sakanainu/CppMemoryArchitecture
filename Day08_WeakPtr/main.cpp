@@ -1,40 +1,49 @@
 #include <iostream>
 #include <memory>
 
-class ClassB; // クラスBが後で登場することをコンパイラに教える
+class ClassB; // 前方宣言
 
-// クラスAの設計図
 class ClassA {
 public:
-    std::shared_ptr<ClassB> targetB; // クラスBを「共有（カウントを加算）」で持つ
-    ClassA() { std::cout << "  ClassA が生成されました\n"; }
-    ~ClassA() { std::cout << "  ClassA が破棄されました！(delete成功)\n"; }
+    std::shared_ptr<ClassB> targetB;
+
+    ClassA() { std::cout << "  [Allocated] ClassA\n"; }
+    ~ClassA() { std::cout << "  [Deallocated] ClassA\n"; }
 };
 
-// クラスBの設計図
 class ClassB {
 public:
-//    std::shared_ptr<ClassA> targetA; // クラスAを「共有（カウントを加算）」で持つ
+    // 危険な実装：両者がshared_ptrを持つと循環参照によりメモリリークが発生する
+    // std::shared_ptr<ClassA> targetA; 
+
+    // 安全な実装：参照カウンタを加算しないweak_ptrにより循環参照を断ち切る
     std::weak_ptr<ClassA> targetA;
-    ClassB() { std::cout << "  ClassB が生成されました\n"; }
-    ~ClassB() { std::cout << "  ClassB が破棄されました！(delete成功)\n"; }
+
+    ClassB() { std::cout << "  [Allocated] ClassB\n"; }
+    ~ClassB() { std::cout << "  [Deallocated] ClassB\n"; }
 };
 
 int main() {
-    std::cout << "--- メイン処理開始 ---\n";
+    std::cout << "[Circular Reference & std::weak_ptr Observation]\n";
 
-    { // ブロック開始
-        // 1. それぞれを生成する
+    std::cout << "--- Entering inner scope ---\n";
+    {
         std::shared_ptr<ClassA> ptrA = std::make_shared<ClassA>();
         std::shared_ptr<ClassB> ptrB = std::make_shared<ClassB>();
 
-        // 2. 互いに相手を「共有」で持たせる（循環参照の発生）
+        // 互いに相手を保持させる（循環参照の発生ポイント）
         ptrA->targetB = ptrB;
         ptrB->targetA = ptrA;
 
-        std::cout << "--- ブロックを抜けます ---\n";
-    } // ブロック終了。ここで ptrA と ptrB はスタックから消えるはずだが...
+        std::cout << "  Mutual reference established.\n";
 
-    std::cout << "--- メイン処理終了 ---\n";
+        // weak_ptrを使用しているため、ptrAのカウントは1のまま維持される
+        std::cout << "  ptrA use_count : " << ptrA.use_count() << "\n";
+        std::cout << "  ptrB use_count : " << ptrB.use_count() << "\n";
+
+        std::cout << "--- Exiting inner scope ---\n";
+    } // ここで両者が安全にスタックから消滅し、デストラクタが発火する
+
+    std::cout << "--- Exiting main scope ---\n";
     return 0;
 }

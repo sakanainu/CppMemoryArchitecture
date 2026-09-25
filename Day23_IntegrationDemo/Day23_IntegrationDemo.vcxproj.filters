@@ -27,4 +27,7 @@
       <Filter>ソース ファイル</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="memo.md" />
+  </ItemGroup>
 </Project>
